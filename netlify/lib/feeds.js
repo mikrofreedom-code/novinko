@@ -1,7 +1,8 @@
 // Zoznamy zdrojov – jedno miesto pravdy.
 
-// Zdroje, ktoré sa zobrazujú na webe (agregátor).
-const FEEDS = [
+// Obnoviť až po overení podmienok jednotlivých zdrojov pre verejný agregátor.
+const PUBLIC_RSS_ENABLED = false;
+const PUBLIC_FEEDS = [
   // 🇸🇰 SLOVENSKO
   { url: "https://www.sme.sk/rss", category: "slovensko", source: "SME" },
   { url: "https://www.aktuality.sk/rss/", category: "slovensko", source: "Aktuality" },
@@ -30,5 +31,7 @@ const FEEDS = [
   { url: "https://bitcoinmagazine.com/.rss/full/", category: "krypto", source: "Bitcoin Magazine", lang: "en" },
   { url: "https://www.theblock.co/rss.xml", category: "krypto", source: "The Block", lang: "en" },
 ];
+
+const FEEDS = PUBLIC_RSS_ENABLED ? PUBLIC_FEEDS : [];
 
 module.exports = { FEEDS };

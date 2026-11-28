@@ -3,19 +3,12 @@
 // Ak blob ešte neexistuje (prvý beh) alebo Blobs nie sú dostupné, poskladá to naživo.
 const { loadNews, connect } = require("../lib/store");
 const { buildPayload } = require("../lib/build");
+const { FEEDS } = require("../lib/feeds");
 
 const CORS = { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" };
 
-// Staršie snapshoty môžu ešte obsahovať vypnuté RSS zdroje.
-function isDisabledFeedItem(item) {
-  if (item.source === 'tím Novinko') return false;
-  if (/^(?:Teraz(?:\.sk)?|SITA)(?:$|\s*\/)/i.test(item.source || '')) return true;
-  try {
-    return /(?:^|\.)(?:teraz|sita)\.sk$/i.test(new URL(item.link).hostname);
-  } catch {
-    return false;
-  }
-}
+// V starších snapshotoch môžu byť položky z už vypnutých zdrojov.
+const enabledSources = new Set(FEEDS.filter(feed => feed.lang !== 'en').map(feed => feed.source));
 
 exports.handler = async (event) => {
   connect(event);
@@ -23,7 +16,9 @@ exports.handler = async (event) => {
 
   // 1) rýchla cesta – pripravená cache
   const cached = await loadNews(category);
-  const items = Array.isArray(cached?.items) ? cached.items.filter(item => !isDisabledFeedItem(item)) : [];
+  const items = Array.isArray(cached?.items)
+    ? cached.items.filter(item => item.source === 'tím Novinko' || enabledSources.has(item.source))
+    : [];
   if (items.length) {
     return {
       statusCode: 200,
