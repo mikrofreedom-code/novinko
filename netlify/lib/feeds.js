@@ -5,26 +5,17 @@ const FEEDS = [
   // 🇸🇰 SLOVENSKO
   { url: "https://www.sme.sk/rss", category: "slovensko", source: "SME" },
   { url: "https://www.aktuality.sk/rss/", category: "slovensko", source: "Aktuality" },
-  { url: "https://www.teraz.sk/rss/slovensko.rss", category: "slovensko", source: "Teraz.sk" },
   { url: "https://www.hlavnespravy.sk/feed/", category: "slovensko", source: "Hlavné správy" },
   { url: "https://dennikn.sk/feed/", category: "slovensko", source: "Denník N" },
   { url: "https://refresher.sk/rss", category: "slovensko", source: "Refresher" },
   { url: "https://www.startitup.sk/feed/", category: "slovensko", source: "Startitup" },
   { url: "https://www.pluska.sk/rss.xml", category: "slovensko", source: "Pluska" },
 
-  // 🌍 SVET
-  { url: "https://www.teraz.sk/rss/zahranicie.rss", category: "svet", source: "Teraz / Svet" },
-  { url: "https://sita.sk/zahranicne/feed/", category: "svet", source: "SITA / Svet" },
-  // POZN.: Reuters RSS (feeds.reuters.com) bol zrušený – odstránené, len zdržoval načítanie.
-
   // 💰 EKONOMIKA
-  { url: "https://www.teraz.sk/rss/ekonomika.rss", category: "ekonomika", source: "Teraz / Ekonomika" },
   { url: "https://hnonline.sk/rss", category: "ekonomika", source: "HNonline" },
   { url: "https://trend.sk/rss.xml", category: "ekonomika", source: "Trend" },
-  { url: "https://sita.sk/ekonomika/feed/", category: "ekonomika", source: "SITA / Ekonomika" },
 
   // ⚽ ŠPORT
-  { url: "https://www.teraz.sk/rss/sport.rss", category: "sport", source: "Teraz / Šport" },
   { url: "https://sport.pravda.sk/rss/xml", category: "sport", source: "Pravda / Šport" },
 
   // ₿ KRYPTO

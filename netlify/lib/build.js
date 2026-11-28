@@ -77,9 +77,8 @@ function roundRobin(lists) {
 }
 
 // RSS agregácia (cudzie médiá) je povolená pre Slovensko, Šport a Svet.
-// Svet na žiadosť používateľa opäť zobrazuje slovenské RSS zdroje
-// (Teraz.sk a SITA) popri vlastných článkoch. Krypto/AI/Ekonomika ostávajú
-// výhradne na vlastnej produkcii. Anglické RSS blokuje gatherRss vyššie.
+// Svet má momentálne len vlastné články, keďže nemá nakonfigurované RSS zdroje.
+// Krypto/AI/Ekonomika stoja na vlastnej produkcii.
 const RSS_KATEGORIE = new Set(["slovensko", "sport", "svet"]);
 
 // Poradie: čerstvé vlastné → RSS (len povolené kategórie) → (len ak by sekcia

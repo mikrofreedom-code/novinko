@@ -6,13 +6,25 @@ const { buildPayload } = require("../lib/build");
 
 const CORS = { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" };
 
+// Staršie snapshoty môžu ešte obsahovať vypnuté RSS zdroje.
+function isDisabledFeedItem(item) {
+  if (item.source === 'tím Novinko') return false;
+  if (/^(?:Teraz(?:\.sk)?|SITA)(?:$|\s*\/)/i.test(item.source || '')) return true;
+  try {
+    return /(?:^|\.)(?:teraz|sita)\.sk$/i.test(new URL(item.link).hostname);
+  } catch {
+    return false;
+  }
+}
+
 exports.handler = async (event) => {
   connect(event);
   const category = (event.queryStringParameters && event.queryStringParameters.category) || "all";
 
   // 1) rýchla cesta – pripravená cache
   const cached = await loadNews(category);
-  if (cached && Array.isArray(cached.items) && cached.items.length) {
+  const items = Array.isArray(cached?.items) ? cached.items.filter(item => !isDisabledFeedItem(item)) : [];
+  if (items.length) {
     return {
       statusCode: 200,
       headers: {
@@ -20,7 +32,7 @@ exports.handler = async (event) => {
         "X-Source": "blob",
         "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
       },
-      body: JSON.stringify(cached),
+      body: JSON.stringify({ ...cached, items, count: items.length }),
     };
   }
 
