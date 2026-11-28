@@ -28,7 +28,7 @@ async function getAccessToken(serviceAccountKey) {
   return res.access_token;
 }
 // Pridá jeden riadok do hárku "articles" (stĺpce A:J — H je voliteľný obrázok,
-// I zdroj obrázka, J metadáta Záhad; kratšie riadky fungujú ďalej, chýbajúce stĺpce
+// I zdroj obrázka, J metadáta rubriky; kratšie riadky fungujú ďalej, chýbajúce stĺpce
 // zostanú prázdne).
 async function appendRow(sheetsId, row, serviceAccountKey) {
   const token = await getAccessToken(serviceAccountKey);
@@ -112,6 +112,7 @@ async function fetchSheetItems(opts = {}) {
       const c = parseCSVLine(line);
       const [id, title, perex, , , date, category, imageUrl, imageCredit, metaCell] = c;
       if (!id || !title) return null;
+      const cryptoBrief = category === "krypto" && parseMeta(metaCell).cryptoBrief === true;
       const mystery = category === 'zahady' ? parseMeta(metaCell) : {};
       return {
         title,
@@ -129,6 +130,7 @@ async function fetchSheetItems(opts = {}) {
         category: category || "krypto",
         id,
         mystery,
+        ...(cryptoBrief ? { cryptoBrief } : {}),
       };
     })
     .filter(Boolean);

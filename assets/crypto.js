@@ -46,6 +46,7 @@
       </header>
       <section id="cryptoNews" aria-label="Krypto spravodajstvo">
         <div id="cryptoLead"></div>
+        <div id="cryptoBriefMobile"></div>
         <div class="crypto-feed-head"><h2>Najnovšie správy</h2><a href="/archiv">Archív správ ${arrow}</a></div>
         <div id="cryptoFilters" class="crypto-filters" role="group" aria-label="Filtrovať správy podľa témy"></div>
         <p id="cryptoCount" class="crypto-count" role="status"></p>
@@ -96,7 +97,9 @@
     context = ctx;
     init();
     if (promo) $('cryptoPromoSlot').appendChild(promo);
-    const { items, school, loaded, esc, safeLink, ownImg } = ctx;
+    const { items: entries, school, loaded, esc, safeLink, ownImg } = ctx;
+    const briefs = entries.filter(item => item.cryptoBrief).slice(0, 6);
+    const items = entries.filter(item => !item.cryptoBrief);
     const { view, topic } = state(location.search);
     document.body.classList.toggle('crypto-market-active', view === 'trh');
     $('cryptoNav').innerHTML = [['spravy', 'Správy'], ['trh', 'Trh'], ['skola', 'Krypto škola']].map(([key, name]) =>
@@ -127,7 +130,15 @@
     $('cryptoFeed').innerHTML = list.length ? list.map(i => card(i)).join('') : `<div class="crypto-empty">${!loaded ? 'Správy sa nepodarilo načítať. Skúste tlačidlo obnovenia v hlavičke.' : !items.length ? 'V tejto rubrike zatiaľ nie sú dostupné správy.' : topic === 'all' ? 'Všetky aktuálne správy nájdete vyššie.' : 'V aktuálnom prehľade nie sú články k tejto téme. Vyberte inú tému alebo otvorte archív.'}</div>`;
     $('cryptoMarketNews').innerHTML = items.slice(0, 4).map(i => card(i)).join('');
     $('cryptoLessons').innerHTML = school.length ? school.map((item, index) => `<a class="crypto-lesson" href="${safeLink(item.link)}"><span class="crypto-lesson-number">${String(index + 1).padStart(2, '0')}</span><div><h3>${esc(item.title)}</h3>${item.description ? `<p>${esc(item.description)}</p>` : ''}</div>${arrow}</a>`).join('') : '<p class="crypto-empty">Vzdelávacie články momentálne nie sú dostupné. Skúste obnoviť stránku.</p>';
-    $('cryptoAside').innerHTML = `<div class="crypto-aside-block"><span class="crypto-kicker">VÁŠ PREHĽAD</span><h2>Od udalosti<br>k pochopeniu.</h2><p>Čo sa stalo, čo hovoria dáta a čo zatiaľ nevieme.</p><a data-crypto-view="trh" href="${url('trh')}">Pozrieť trh ${arrow}</a></div>
+    const briefPanel = briefs.length ? `<section class="crypto-aside-block crypto-briefs">
+      <h2>Krátko z krypta</h2>
+      ${briefs.map(item => `<article class="crypto-aside-story">
+        ${date(item)}<a href="${safeLink(item.link)}">${esc(item.title)}</a>
+        ${item.description ? `<p>${esc(item.description)}</p>` : ''}
+      </article>`).join('')}
+    </section>` : '';
+    $('cryptoBriefMobile').innerHTML = briefPanel;
+    $('cryptoAside').innerHTML = `${briefPanel}<div class="crypto-aside-block"><span class="crypto-kicker">VÁŠ PREHĽAD</span><h2>Od udalosti<br>k pochopeniu.</h2><p>Čo sa stalo, čo hovoria dáta a čo zatiaľ nevieme.</p><a data-crypto-view="trh" href="${url('trh')}">Pozrieť trh ${arrow}</a></div>
       <div class="crypto-aside-block"><h2>Začnite súvislosťami</h2>${school.slice(0, 3).map(i => `<a class="crypto-aside-story" href="${safeLink(i.link)}">${esc(i.title)} ${arrow}</a>`).join('')}<a data-crypto-view="skola" href="${url('skola')}">Celá Krypto škola →</a></div>
       <div class="crypto-aside-block crypto-trust"><h2>Ako vzniká Novinko</h2><p>Píše AI. Človek kontroluje. Pozrite si informácie o redakcii alebo nás upozornite na chybu.</p><a href="/impressum.html">O redakcii ${arrow}</a><a href="/pravo-na-opravu.html">Právo na opravu ${arrow}</a></div>`;
     if (view === 'trh') {

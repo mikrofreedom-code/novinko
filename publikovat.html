@@ -79,6 +79,7 @@
   <label>Kategória
     <select name="category" id="categorySelect">
       <option value="krypto">Krypto</option>
+      <option value="krypto-kratko">Krátko z krypta</option>
       <option value="krypto-skola">Krypto škola</option>
       <option value="ai">AI</option>
       <option value="slovensko">Slovensko</option>
@@ -346,7 +347,9 @@ document.getElementById('previewBtn').addEventListener('click', async () => {
     reader.readAsDataURL(selectedImage);
   }) : d.imageUrl;
   const imagePreview = imageSrc ? `<figure><img src="${esc(imageSrc)}" alt=""><figcaption>${esc(d.imageKind === 'ai' ? 'AI ilustrácia' : d.imageCredit || '')}</figcaption></figure>` : '';
-  box.innerHTML = `<small>${esc(d.category === 'zahady' ? d.subcategory + ' · ' + d.contentType : d.category)}</small>`
+  const previewCategory = d.category === 'krypto-kratko' ? 'Krátko z krypta'
+    : d.category === 'zahady' ? d.subcategory + ' · ' + d.contentType : d.category;
+  box.innerHTML = `<small>${esc(previewCategory)}</small>`
     + `<h2>${esc(d.headline)}</h2>${imagePreview}<p><strong>${esc(d.perex)}</strong></p>`
     + NovinkoLinks.renderBlocks(body, d.category === 'zahady')
     + (d.category === 'zahady' ? `<h3>Pramene a zdroje</h3><ol>${d.sources.map(source => `<li><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(source.name)}</a></li>`).join('')}</ol>` : '');
@@ -414,6 +417,10 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   const btn = document.getElementById('btn');
   const status = document.getElementById('status');
   const data = Object.fromEntries(new FormData(e.target));
+  if (data.category === 'krypto-kratko') {
+    data.category = 'krypto';
+    data.cryptoBrief = true;
+  }
 
   btn.disabled = true;
   btn.textContent = 'Publikujem...';

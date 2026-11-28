@@ -18,6 +18,7 @@ async function loadDiscoveryArticles(now = Date.now()) {
     const published = Date.parse(date);
     if (!id || !title || !Number.isFinite(published) || published > now) return null;
     return { id, title, perex, date, category, imageUrl, imageCredit,
+      ...(category === 'krypto' && parseMeta(meta).cryptoBrief === true ? { cryptoBrief: true } : {}),
       mystery: category === 'zahady' ? parseMeta(meta) : {} };
   }).filter(Boolean).sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   if (!articles.length) throw new Error('No published articles in export');

@@ -17,13 +17,13 @@ async function loadHomeArticles() {
   // has prepared the new discovery snapshot. Never include external RSS URLs.
   const existing = await store.loadNews('all');
   if (Array.isArray(existing?.items)) {
-    const articles = published(existing.items.filter(item => item.source === 'tím Novinko')
+    const articles = published(existing.items.filter(item => item.source === 'tím Novinko' && !item.cryptoBrief)
       .map(item => ({ id: item.id, title: item.title, perex: item.description,
         date: item.pubDate, category: item.category, imageUrl: item.image,
         imageCredit: item.imageCredit, mystery: item.mystery || {} })));
     if (articles.length) return articles;
   }
-  return discovery.loadDiscoveryArticles();
+  return (await discovery.loadDiscoveryArticles()).filter(article => !article.cryptoBrief);
 }
 
 export default async function handler(request) {

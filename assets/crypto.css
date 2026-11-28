@@ -104,3 +104,13 @@
   .crypto-lesson h3 { font-size:18px; }
   :is(#cryptoAside,#economyAside) { display:block; }
 }
+
+#cryptoBriefMobile { display: none; }
+.crypto-briefs time { color: var(--text2); font-size: 12px; }
+.crypto-briefs .crypto-aside-story { padding: 8px 0; }
+.crypto-briefs .crypto-aside-story a { padding: 3px 0; }
+.crypto-briefs .crypto-aside-story p { margin: 0; font-size: 13px; line-height: 1.5; }
+@media (max-width: 640px) {
+  #cryptoBriefMobile { display: block; }
+  .crypto-active:has(#cryptoNews:not([hidden])) .sidebar .crypto-briefs { display: none; }
+}

@@ -92,7 +92,7 @@ const RSS_KATEGORIE = new Set(["slovensko", "sport", "svet"]);
 // Súčasní volajúci sem "all" neposielajú (buildPayload aj buildAll idú po
 // kategóriách cez CAT_ORDER), takže hranica vychádza vždy per sekcia.
 function combineCategory(rss, own, category) {
-  const o = category === "all" ? own : own.filter((i) => i.category === category);
+  const o = own.filter(i => !i.cryptoBrief && (category === "all" || i.category === category));
   const r = category === "all"
     ? rss.filter((i) => RSS_KATEGORIE.has(i.category))
     : RSS_KATEGORIE.has(category) ? rss.filter((i) => i.category === category) : [];
@@ -100,6 +100,12 @@ function combineCategory(rss, own, category) {
   const base = [...fresh, ...r];
   if (base.length >= MIN_SECTION_ITEMS) return base;
   return [...base, ...stale.slice(0, MIN_SECTION_ITEMS - base.length)];
+}
+
+function sectionItems(items, own, category) {
+  const regular = items.slice(0, MAX_ITEMS);
+  if (category !== 'krypto') return regular;
+  return [...regular, ...own.filter(item => item.cryptoBrief).slice(0, 6)];
 }
 
 async function buildPayload(category = "all") {
@@ -112,7 +118,7 @@ async function buildPayload(category = "all") {
     const perCat = CAT_ORDER.map((cat) => combineCategory(rss, own, cat));
     items = roundRobin(perCat);
   } else {
-    items = combineCategory(rss, own, category).slice(0, MAX_ITEMS);
+    items = sectionItems(combineCategory(rss, own, category), own, category);
   }
   return { items, count: items.length, fetched: new Date().toISOString() };
 }
@@ -127,6 +133,7 @@ async function buildAll() {
   const discoveryCounts = new Map();
   const discovery = ownAll.slice().sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate))
     .filter(item => {
+      if (item.cryptoBrief) return false;
       const count = discoveryCounts.get(item.category) || 0;
       if (count >= 20) return false;
       discoveryCounts.set(item.category, count + 1);
@@ -140,7 +147,8 @@ async function buildAll() {
   for (const cat of CAT_ORDER) {
     const list = combineCategory(rssAll, ownAll, cat);
     perCat[cat] = list;
-    out[cat] = { items: list.slice(0, MAX_ITEMS), count: Math.min(list.length, MAX_ITEMS), fetched: now };
+    const items = sectionItems(list, ownAll, cat);
+    out[cat] = { items, count: items.length, fetched: now };
   }
 
   const allItems = roundRobin(CAT_ORDER.map((cat) => [...perCat[cat]]));

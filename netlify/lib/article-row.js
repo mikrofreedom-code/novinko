@@ -49,7 +49,8 @@ function articleToRow(article, category, publishAt) {
     article.category || category || "krypto",
     article.image_url || "",
     article.image_credit || "",   // I: zdroj obrázka (len pri vlastnej fotke)
-    article.category === "zahady" ? JSON.stringify(article.mystery || {}) : "", // J: metadáta rubriky
+    article.category === "zahady" ? JSON.stringify(article.mystery || {})
+      : article.category === "krypto" && article.cryptoBrief ? JSON.stringify({ cryptoBrief: true }) : "",
   ];
 }
 

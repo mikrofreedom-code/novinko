@@ -13,7 +13,7 @@ const article = (id, hours, extra = {}) => ({ id: String(id), title: `Článok $
   perex: 'Opis správy', date: new Date(now - hours * 3600000).toISOString(), category: 'ai', ...extra });
 function csv(items) {
   return [['id', 'title', 'perex', 'content', 'source', 'date', 'category', 'imageUrl', 'imageCredit', 'metadata_json'],
-    ...items.map(a => [a.id, a.title, a.perex, 'Text', 'Novinko', a.date, a.category, '', '', JSON.stringify(a.mystery || {})])]
+    ...items.map(a => [a.id, a.title, a.perex, 'Text', 'Novinko', a.date, a.category, '', '', JSON.stringify(a.cryptoBrief ? { cryptoBrief: true } : a.mystery || {})])]
     .map(row => row.map(v => '"' + String(v ?? '').replaceAll('"', '""') + '"').join(',')).join('\r\n');
 }
 test('discovery loads published CSV rows, sorts them, excludes invalid/future dates, preserves stable mystery slugs', async t => {
@@ -63,6 +63,17 @@ test('new publication appears in homepage, main sitemap and news sitemap on the 
   assert.equal(response.headers.get('Netlify-Vary'), 'query=rubrika');
   assert.equal(response.headers.get('Content-Security-Policy'), template.csp);
   assert.match(response.headers.get('Netlify-CDN-Cache-Control'), /max-age=120/);
+});
+test('a crypto brief stays out of the homepage but its detail remains discoverable', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(csv([
+    article(100003, 1, { category: 'krypto', cryptoBrief: true }), article(100004, 2, { category: 'krypto' }),
+  ])));
+  const { default: home } = await import('../netlify/functions/home.mjs');
+  const response = await home(new Request('https://novinko.sk/'));
+  const html = await response.text();
+  assert.match(html, /clanok-100004/);
+  assert.doesNotMatch(html, /clanok-100003/);
+  assert.match((await sitemap()).body, /clanok-100003/);
 });
 test('main sitemap retains old articles and uses real modification dates, not the request date', async t => {
   const changed = new Date(now - 3600000).toISOString();

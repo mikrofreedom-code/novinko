@@ -85,6 +85,10 @@ exports.handler = async (event) => {
 
   const { headline, perex, text, source, sourceUrl, category, imageUrl, generateAiImage, imagePrompt,
           imageBase64, imageType, imageCredit, publishAt } = body;
+  const cryptoBrief = body.cryptoBrief === true || body.cryptoBrief === 'true';
+  if (cryptoBrief && category !== 'krypto') {
+    return { statusCode: 400, body: JSON.stringify({ error: 'Krátka správa patrí do rubriky Krypto.' }) };
+  }
   if (!headline || !text) {
     return { statusCode: 400, body: JSON.stringify({ error: "chýba titulok alebo text článku" }) };
   }
@@ -151,6 +155,7 @@ exports.handler = async (event) => {
     // článok skončil v sekcii, ktorú web nepozná, a nikde by sa nezobrazil.
     category: POVOLENE_KATEGORIE.includes(category) ? category : "krypto",
     sources: mystery?.sources || [{ name: source ? String(source).trim() : "Novinko", url: sourceUrl ? String(sourceUrl).trim() : "" }],
+    cryptoBrief,
     ...(mystery ? { mystery } : {}),
   };
 
