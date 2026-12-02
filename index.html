@@ -438,7 +438,7 @@
   }
 
   // ─── RENDER: HERO / LEAD (featured + 3 sekundárne) ───
-  function renderHero(items) {
+  function renderHero(items, section = false) {
     const el = document.getElementById('heroContent');
     items = (items || []).filter(Boolean);
     if (!items.length) { el.innerHTML = '<div class="loading"><span>Žiadne správy</span></div>'; return; }
@@ -453,7 +453,7 @@
         ${f.tasrPreview ? `<a href="${safeLink(f.link)}" ${targetAttr(f.link)} class="tasr-read-more">Čítať ďalej na Teraz.sk</a>` : ''}
         <div class="story-byline"><span class="story-byline-source">${esc(f.source)}</span><span class="story-byline-sep">—</span><span class="story-byline-time">${formatPublicationDate(f.pubDate)}</span></div>
       </div>
-      <div class="story-featured-right">
+      <div class="story-featured-right${section ? ' section-story-images' : ''}">
         ${sec.map(i => `<a href="${safeLink(i.link)}" ${targetAttr(i.link)} class="story-secondary">
           ${ownImg(i, 'story-secondary-img')}
           <div class="story-secondary-text">
@@ -841,7 +841,7 @@
       return;
     }
     setEyebrow(CAT_LABELS[cat] || cat);
-    renderHero(items);
+    renderHero(items, true);
     document.getElementById('magSections').innerHTML = '';
     document.getElementById('zahadySection').innerHTML = '';
     document.getElementById('skolaSection').innerHTML = '';

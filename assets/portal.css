@@ -1485,3 +1485,7 @@ footer {
 .mag-cell > .img-wrap {
   margin-bottom:12px;
 }
+
+.story-featured-right.section-story-images .story-secondary:not(:first-child) .tasr-image {
+  display:block;
+}
