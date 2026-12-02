@@ -1481,3 +1481,7 @@ footer {
   text-decoration: underline;
   text-underline-offset: .15em;
 }
+
+.mag-cell > .img-wrap {
+  margin-bottom:12px;
+}

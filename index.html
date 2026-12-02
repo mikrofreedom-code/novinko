@@ -355,7 +355,7 @@
   }
   function ownImg(i, cls) {
     if (i.tasrPreview && i.image) {
-      return `<span class="img-wrap"><img src="${safeLink(i.image)}" alt="" class="${cls}" loading="lazy"></span>`;
+      return `<span class="img-wrap tasr-image"><img src="${safeLink(i.image)}" alt="" class="${cls}" loading="lazy"></span>`;
     }
     if (!(i.image && i.source === 'tím Novinko')) return '';
     // Hlavný obrázok je v prvom zábere — lazy by ho zbytočne odložil.
@@ -497,7 +497,8 @@
     const list = items.slice(0, 6);
     return `<section class="mag-sec fade-in">${magHead(s)}
       <div class="mag-grid2">
-        ${list.map(i => `<a href="${safeLink(i.link)}" ${targetAttr(i.link)} class="mag-cell">
+        ${list.map((i, index) => `<a href="${safeLink(i.link)}" ${targetAttr(i.link)} class="mag-cell">
+          ${index === 0 ? ownImg(i, 'mag-feature-img') : ''}
           <h3 class="mag-cell-title">${esc(i.title)}</h3>${tasrReadMore(i)}${metaHTML(i)}
         </a>`).join('')}
       </div>

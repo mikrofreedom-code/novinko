@@ -23,3 +23,14 @@
   .economy-reading-note h2 { font-size:21px; }
   #economyCalendarSlot .tv-mini-symbol { height:440px !important; }
 }
+
+#economyLead .crypto-lead-side .crypto-story-link:has(.tasr-image) {
+  display:flex;
+  flex-direction:row-reverse;
+  align-items:flex-start;
+  gap:12px;
+}
+#economyLead .crypto-lead-side .tasr-image {
+  display:block;
+  flex:0 0 clamp(80px, 12vw, 110px);
+}
