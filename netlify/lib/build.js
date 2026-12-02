@@ -2,6 +2,7 @@
 // aj pre núdzové živé načítanie (fetch-rss fallback).
 const { fetchUrl } = require("./net");
 const { parseRSS } = require("./rss");
+const { parseTasr, TASR_URL, TASR_SOURCE } = require("./tasr");
 const { FEEDS } = require("./feeds");
 const { fetchSheetItems } = require("./sheets");
 const { CATS, MAX_ITEMS, MAX_AGE_HOURS, MIN_SECTION_ITEMS } = require("./config");
@@ -13,9 +14,15 @@ async function gatherRss(categoryFilter = "all") {
   // nepreložené priamo na webe. Zrušiť blokovanie = vymazať tento .filter riadok.
   const bySection = categoryFilter === "all" ? FEEDS : FEEDS.filter((f) => f.category === categoryFilter);
   const feeds = bySection.filter((f) => f.lang !== "en");
+  if (categoryFilter === "all" || RSS_KATEGORIE.has(categoryFilter) || categoryFilter === "ekonomika") {
+    feeds.push({ url: TASR_URL, source: TASR_SOURCE });
+  }
   const results = await Promise.allSettled(
     feeds.map(async (feed) => {
       const xml = await fetchUrl(feed.url, { timeout: 6000 });
+      if (feed.url === TASR_URL) {
+        return parseTasr(xml).filter((item) => categoryFilter === "all" || item.category === categoryFilter);
+      }
       const parsed = parseRSS(xml, { source: feed.source, category: feed.category, limit: 20 });
       return parsed.map((it) => ({ ...it, image: "" })); // RSS obrázky nezobrazujeme (autorské práva)
     })
@@ -77,8 +84,7 @@ function roundRobin(lists) {
 }
 
 // RSS agregácia (cudzie médiá) je povolená pre Slovensko, Šport a Svet.
-// Svet má momentálne len vlastné články, keďže nemá nakonfigurované RSS zdroje.
-// Krypto/AI/Ekonomika stoja na vlastnej produkcii.
+// Ekonomiku môže dopĺňať registrovaný odber TASR.
 const RSS_KATEGORIE = new Set(["slovensko", "sport", "svet"]);
 
 // Poradie: čerstvé vlastné → RSS (len povolené kategórie) → (len ak by sekcia
@@ -93,9 +99,8 @@ const RSS_KATEGORIE = new Set(["slovensko", "sport", "svet"]);
 // kategóriách cez CAT_ORDER), takže hranica vychádza vždy per sekcia.
 function combineCategory(rss, own, category) {
   const o = own.filter(i => !i.cryptoBrief && (category === "all" || i.category === category));
-  const r = category === "all"
-    ? rss.filter((i) => RSS_KATEGORIE.has(i.category))
-    : RSS_KATEGORIE.has(category) ? rss.filter((i) => i.category === category) : [];
+  const r = rss.filter((i) => (category === "all" || i.category === category) &&
+    (RSS_KATEGORIE.has(i.category) || (i.category === "ekonomika" && i.tasrPreview)));
   const { fresh, stale } = splitByAge(o);
   const base = [...fresh, ...r];
   if (base.length >= MIN_SECTION_ITEMS) return base;

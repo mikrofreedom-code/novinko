@@ -86,7 +86,7 @@
     if (!ctx) return;
     context = ctx; init();
     if (promo) $('economyPromoSlot').appendChild(promo);
-    const { items, loaded, esc, safeLink, ownImg } = ctx;
+    const { items, loaded, esc, safeLink, ownImg, tasrReadMore } = ctx;
     const { view, topic } = state(location.search);
     document.body.classList.toggle('economy-market-active', view === 'trhy');
     $('economyNav').innerHTML = [['spravy','Správy'],['trhy','Trhy a kalendár']].map(([key,label]) => `<a href="${url(key)}" data-economy-view="${key}" ${view === key ? 'aria-current="page"' : ''}>${label}</a>`).join('');
@@ -97,7 +97,7 @@
       const d = new Date(item.pubDate);
       return Number.isFinite(d.getTime()) ? `<time datetime="${esc(d.toISOString())}">${esc(root.formatArticleDate(item.pubDate))}</time>` : '';
     };
-    const card = (item, lead = false) => `<article class="${lead ? 'crypto-lead-card' : 'crypto-story'}"><a href="${safeLink(item.link)}" class="crypto-story-link">${ownImg(item,lead ? 'story-featured-img' : 'news-item-img')}<div class="crypto-story-copy"><span class="crypto-story-topic">${esc(label(item))}</span><h${lead ? '2' : '3'}>${esc(item.title)}</h${lead ? '2' : '3'}>${item.description ? `<p class="crypto-perex">${esc(item.description)}</p>` : ''}<div class="crypto-story-meta">${esc(item.source || 'Novinko')} <span aria-hidden="true">·</span> ${date(item)}</div></div></a></article>`;
+    const card = (item, lead = false) => `<article class="${lead ? 'crypto-lead-card' : 'crypto-story'}"><a href="${safeLink(item.link)}" class="crypto-story-link">${ownImg(item,lead ? 'story-featured-img' : 'news-item-img')}<div class="crypto-story-copy"><span class="crypto-story-topic">${esc(label(item))}</span><h${lead ? '2' : '3'}>${esc(item.title)}</h${lead ? '2' : '3'}>${item.description ? `<p class="crypto-perex">${esc(item.description)}</p>` : ''}${tasrReadMore(item)}<div class="crypto-story-meta">${esc(item.source || 'Novinko')} <span aria-hidden="true">·</span> ${date(item)}</div></div></a></article>`;
     const lead = topic === 'all' ? items.slice(0,4) : [];
     $('economyLead').innerHTML = lead.length ? `<div class="crypto-lead-grid">${card(lead[0],true)}<div class="crypto-lead-side">${lead.slice(1).map(i=>card(i)).join('')}</div></div>` : '';
     $('economyFilters').innerHTML = topics.map(([key,name]) => `<a href="${url('spravy',key)}" data-economy-topic="${key}" ${key === topic ? 'aria-current="true"' : ''}>${name}</a>`).join('');

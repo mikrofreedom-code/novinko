@@ -60,10 +60,14 @@
   }
   if (allows('analytics')) enableAnalytics(); else clearAnalyticsCookies();
   function initBanner() {
-    var banner = document.createElement('section');
+    var banner = document.createElement('dialog');
     banner.id = 'cookieBanner'; banner.className = 'cookie-banner'; banner.hidden = true;
-    banner.setAttribute('aria-label', 'Cookies a súkromie');
-    banner.innerHTML = '<div class="cookie-inner"><div class="cookie-text"><strong class="cookie-title">Súkromie máte vo svojich rukách</strong><p>Články môžete čítať aj bez voliteľných cookies. S vaším súhlasom zapneme meranie návštevnosti a externé grafy. Voľbu môžete kedykoľvek zmeniť.</p><a href="/sukromie.html">Ako chránime súkromie</a></div><div class="cookie-actions"><button class="cookie-btn" id="cookieReject" type="button">Odmietnuť voliteľné</button><button class="cookie-btn" id="cookieAccept" type="button">Prijať voliteľné</button><button class="cookie-btn cookie-btn-settings" id="cookieCustomize" type="button" aria-expanded="false" aria-controls="cookieDetails">Nastaviť podrobne</button></div><div id="cookieDetails" hidden><h2>Čo dovolíte načítať?</h2>' + categories.map(function (c) {
+    banner.setAttribute('aria-labelledby', 'cookieTitle');
+    banner.innerHTML = '<div class="cookie-inner"><h2 class="cookie-title" id="cookieTitle" tabindex="-1">Nastavenia súkromia</h2>' +
+      '<div id="cookieSummary"><div class="cookie-text"><p>Dovolíte nám merať návštevnosť cez Google Analytics a načítať externé grafy a videá? Články môžete čítať aj po odmietnutí.</p><a href="/sukromie.html">Ako chránime súkromie</a></div>' +
+      '<div class="cookie-actions"><button class="cookie-btn" id="cookieReject" type="button">Odmietnuť voliteľné</button><button class="cookie-btn" id="cookieAccept" type="button">Prijať voliteľné</button></div>' +
+      '<button class="cookie-btn-settings" id="cookieCustomize" type="button" aria-controls="cookieDetails">Vybrať jednotlivo</button></div>' +
+      '<div id="cookieDetails" hidden><h3>Čo dovolíte načítať?</h3>' + categories.map(function (c) {
       return '<label class="cookie-category"><span><strong>' + c.title + '</strong><span>' + c.text + '</span></span><input type="checkbox" id="consent-' + c.id + '"' + (c.fixed ? ' checked disabled' : c.inactive ? ' disabled' : '') + '><span class="cookie-status">' + (c.fixed ? 'Vždy aktívne' : c.inactive ? 'Neaktívne' : 'Voliteľné') + '</span></label>';
     }).join('') + '<p class="cookie-note">Prevádzkovateľ: Powerlink s. r. o. · Voľbu si pamätáme 180 dní. Nový účel alebo poskytovateľ môže vyžadovať nový súhlas.</p><div class="cookie-actions"><button type="button" class="cookie-btn" id="cookieSave">Uložiť výber</button><button type="button" class="cookie-btn" id="cookieClose">Zavrieť bez zmeny</button></div></div></div>';
     document.getElementById('cookieBanner')?.remove();
@@ -71,14 +75,28 @@
     var details = document.getElementById('cookieDetails');
     var customize = document.getElementById('cookieCustomize');
     var returnFocus = null;
-    function show(expanded, focus) {
+    var title = document.getElementById('cookieTitle');
+    function selectView(expanded) {
+      document.getElementById('cookieSummary').hidden = expanded;
+      details.hidden = !expanded;
+      banner.scrollTop = 0;
+      title.focus();
+    }
+    function show(expanded) {
+      if (banner.open) return;
       returnFocus = document.activeElement;
       ['analytics', 'external'].forEach(function (id) { document.getElementById('consent-' + id).checked = allows(id); });
-      details.hidden = !expanded; customize.setAttribute('aria-expanded', String(!!expanded));
-      banner.hidden = false; banner.classList.add('show');
-      if (focus) document.getElementById('cookieReject').focus();
+      banner.hidden = false;
+      if (typeof banner.showModal === 'function') banner.showModal();
+      else banner.setAttribute('open', '');
+      selectView(expanded);
     }
-    function hide() { banner.hidden = true; banner.classList.remove('show'); if (returnFocus?.isConnected) returnFocus.focus(); }
+    function hide() {
+      if (typeof banner.close === 'function') banner.close();
+      else banner.removeAttribute('open');
+      banner.hidden = true;
+      if (returnFocus?.isConnected) returnFocus.focus();
+    }
     function save(analytics, external) {
       var revoked = (allows('analytics') && !analytics) || (allows('external') && !external);
       choice = { version: policyVersion, savedAt: Date.now(), analytics: analytics, external: external, marketing: false };
@@ -89,20 +107,21 @@
       enableAnalytics();
       window.dispatchEvent(new CustomEvent('novinko:consent-change'));
     }
-    window.NovinkoConsent.open = function () { show(true, true); };
+    window.NovinkoConsent.open = function () { show(true); };
     document.getElementById('cookieAccept').onclick = function () { save(true, true); };
     document.getElementById('cookieReject').onclick = function () { save(false, false); };
     document.getElementById('cookieSave').onclick = function () { save(document.getElementById('consent-analytics').checked, document.getElementById('consent-external').checked); };
     document.getElementById('cookieClose').onclick = hide;
-    customize.onclick = function () { details.hidden = !details.hidden; customize.setAttribute('aria-expanded', String(!details.hidden)); };
-    banner.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    customize.onclick = function () { selectView(true); };
+    banner.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); hide(); } });
     var settings = document.createElement('button');
     settings.type = 'button'; settings.className = 'cookie-reopen'; settings.textContent = 'Nastavenia cookies'; settings.setAttribute('data-cookie-settings', '');
     (document.querySelector('footer') || document.body).appendChild(settings);
     document.addEventListener('click', function (event) { if (event.target.closest('[data-cookie-settings]')) window.NovinkoConsent.open(); });
     window.addEventListener('storage', function (event) { if (event.key === storageKey || event.key === null) location.reload(); });
     // Legacy consent covered GA4 only; never silently expand it to new purposes.
-    if (!choice) show(false, false);
+    // Keep the privacy notice readable before the visitor chooses.
+    if (!choice && !/^\/sukromie(?:\.html)?\/?$/.test(location.pathname)) show(false);
     window.dispatchEvent(new CustomEvent('novinko:consent-change'));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBanner); else initBanner();

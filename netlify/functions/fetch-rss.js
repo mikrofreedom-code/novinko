@@ -3,6 +3,7 @@
 // Ak blob ešte neexistuje (prvý beh) alebo Blobs nie sú dostupné, poskladá to naživo.
 const { loadNews, connect } = require("../lib/store");
 const { buildPayload } = require("../lib/build");
+const { TASR_SOURCE } = require("../lib/tasr");
 const { FEEDS } = require("../lib/feeds");
 
 const CORS = { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" };
@@ -17,7 +18,7 @@ exports.handler = async (event) => {
   // 1) rýchla cesta – pripravená cache
   const cached = await loadNews(category);
   const items = Array.isArray(cached?.items)
-    ? cached.items.filter(item => item.source === 'tím Novinko' || enabledSources.has(item.source))
+    ? cached.items.filter(item => item.source === 'tím Novinko' || enabledSources.has(item.source) || (item.tasrPreview && item.source === TASR_SOURCE))
     : [];
   if (items.length) {
     return {

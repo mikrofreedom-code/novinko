@@ -37,7 +37,7 @@ test('homepage HTML contains the 20 latest links before JS, honours category and
   assert.match(markup, /\$&amp;/);
   assert.doesNotMatch(markup, /server:hero|server:latest/);
   const category = renderHome(template.html, rows, 'ai').split('</main>')[0];
-  assert.match(category, /Umelá inteligencia<\/h1>/);
+  assert.match(category, /AI a technológie<\/h1>/);
   assert.doesNotMatch(category, /clanok-100000/);
   assert.match(category, /clanok-100001/);
 });

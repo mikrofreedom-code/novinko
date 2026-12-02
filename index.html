@@ -69,7 +69,7 @@
     <a href="/?rubrika=svet" class="filter-btn" data-cat="svet">Svet</a>
     <a href="/?rubrika=ekonomika" class="filter-btn" data-cat="ekonomika">Ekonomika</a>
     <a href="/?rubrika=krypto" class="filter-btn" data-cat="krypto">Krypto</a>
-    <a href="/?rubrika=ai" class="filter-btn" data-cat="ai">Umelá inteligencia</a>
+    <a href="/?rubrika=ai" class="filter-btn" data-cat="ai">AI a technológie</a>
     <a href="/?rubrika=sport" class="filter-btn" data-cat="sport">Šport</a>
     <a href="/zahady.html" class="filter-btn nav-magazine">Záhady a fenomény</a>
     <a href="/zahrada.html" class="filter-btn">Záhrada</a>
@@ -307,7 +307,7 @@
   const DOMOV = [
     { id: 'krypto',    label: 'Krypto',    tier: 1 },
     { id: 'slovensko', label: 'Slovensko', tier: 1 },
-    { id: 'ai',        label: 'AI',        tier: 1 },
+    { id: 'ai',        label: 'AI a technológie',        tier: 1 },
     { id: 'svet',      label: 'Svet',      tier: 1 },
     { id: 'ekonomika', label: 'Ekonomika', tier: 1 },
     { id: 'sport',     label: 'Šport',     tier: 2 },   // jediný menší blok, drží stránku konečnú
@@ -327,7 +327,7 @@
   const ZAHADY = { id: 'zahady', label: 'Záhady a fenomény' };
   const RECEPTY = { id: 'recepty', label: 'Recepty' };
   const LEAD_SECTIONS = ['krypto', 'ai', 'slovensko'];  // z čoho sa vyberá hlavná správa (majú/budú mať obrázky)
-  const CAT_LABELS = { slovensko: 'Slovensko', svet: 'Svet', ekonomika: 'Ekonomika', sport: 'Šport', krypto: 'Krypto', ai: 'AI', 'krypto-skola': 'Krypto škola', zahrada: 'Záhrada', horoskop: 'Horoskopy', recepty: 'Recepty', zahady: 'Záhady a fenomény' };
+  const CAT_LABELS = { slovensko: 'Slovensko', svet: 'Svet', ekonomika: 'Ekonomika', sport: 'Šport', krypto: 'Krypto', ai: 'AI a technológie', 'krypto-skola': 'Krypto škola', zahrada: 'Záhrada', horoskop: 'Horoskopy', recepty: 'Recepty', zahady: 'Záhady a fenomény' };
 
   let DATA = {};          // { cat: items[] }
   let currentView = 'all';
@@ -354,6 +354,9 @@
     return link && link.startsWith('http') && !link.includes('novinko.netlify') && !link.includes('localhost') ? 'target="_blank" rel="noopener"' : '';
   }
   function ownImg(i, cls) {
+    if (i.tasrPreview && i.image) {
+      return `<span class="img-wrap"><img src="${safeLink(i.image)}" alt="" class="${cls}" loading="lazy"></span>`;
+    }
     if (!(i.image && i.source === 'tím Novinko')) return '';
     // Hlavný obrázok je v prvom zábere — lazy by ho zbytočne odložil.
     const nacitanie = cls === 'story-featured-img' ? 'fetchpriority="high"' : 'loading="lazy"';
@@ -362,6 +365,9 @@
     const big = !/story-secondary-img/.test(cls);
     const isAi = NovinkoImages.describeImage(i.image, i.imageCredit, i.mystery?.imageKind).type === 'ai';
     return `<span class="img-wrap">${img}${big && isAi ? '<span class="ai-tag">AI ilustrácia</span>' : ''}</span>`;
+  }
+  function tasrReadMore(i) {
+    return i.tasrPreview ? '<div class="tasr-read-more">Čítať ďalej na Teraz.sk</div>' : '';
   }
   function metaHTML(i) {
     return `<div class="news-meta"><span class="news-source">${esc(i.source)}</span><span>·</span><span class="news-time">${formatPublicationDate(i.pubDate)}</span></div>`;
@@ -444,6 +450,7 @@
         <span class="story-label label-${esc(f.category)}">${esc(lbl)}</span>
         <h2 class="story-headline-main"><a href="${safeLink(f.link)}" ${targetAttr(f.link)} class="story-headline-xl">${esc(f.title)}</a></h2>
         ${f.description ? `<div class="story-summary">${esc(f.description)}</div>` : ''}
+        ${f.tasrPreview ? `<a href="${safeLink(f.link)}" ${targetAttr(f.link)} class="tasr-read-more">Čítať ďalej na Teraz.sk</a>` : ''}
         <div class="story-byline"><span class="story-byline-source">${esc(f.source)}</span><span class="story-byline-sep">—</span><span class="story-byline-time">${formatPublicationDate(f.pubDate)}</span></div>
       </div>
       <div class="story-featured-right">
@@ -452,6 +459,7 @@
           <div class="story-secondary-text">
             <span class="story-label label-${esc(i.category)}">${esc(CAT_LABELS[i.category] || i.category || '')}</span>
             <h3 class="story-headline-md">${esc(i.title)}</h3>
+            ${tasrReadMore(i)}
             ${metaHTML(i)}
           </div>
         </a>`).join('')}
@@ -474,11 +482,12 @@
           ${ownImg(f, 'mag-feature-img')}
           <h3 class="mag-feature-title">${esc(f.title)}</h3>
           ${f.description ? `<div class="mag-feature-perex">${esc(f.description)}</div>` : ''}
+          ${tasrReadMore(f)}
           ${metaHTML(f)}
         </a>
         <div class="mag-side">
           ${list.map(i => `<a href="${safeLink(i.link)}" ${targetAttr(i.link)} class="mag-side-item">
-            <h3 class="mag-side-title">${esc(i.title)}</h3>${metaHTML(i)}
+            <h3 class="mag-side-title">${esc(i.title)}</h3>${tasrReadMore(i)}${metaHTML(i)}
           </a>`).join('')}
         </div>
       </div>
@@ -489,7 +498,7 @@
     return `<section class="mag-sec fade-in">${magHead(s)}
       <div class="mag-grid2">
         ${list.map(i => `<a href="${safeLink(i.link)}" ${targetAttr(i.link)} class="mag-cell">
-          <h3 class="mag-cell-title">${esc(i.title)}</h3>${metaHTML(i)}
+          <h3 class="mag-cell-title">${esc(i.title)}</h3>${tasrReadMore(i)}${metaHTML(i)}
         </a>`).join('')}
       </div>
     </section>`;
@@ -502,6 +511,7 @@
         <div class="digest-col-title label-${s.id}"><a href="#" data-cat="${s.id}">${s.label} →</a></div>
         ${items.map(i => `<a href="${safeLink(i.link)}" ${targetAttr(i.link)} class="digest-item">
           <div class="digest-item-title">${esc(i.title)}</div>
+          ${tasrReadMore(i)}
           <div class="digest-item-time">${esc(i.source)} · ${formatPublicationDate(i.pubDate)}</div>
         </a>`).join('')}
       </div>`;
@@ -613,7 +623,7 @@
     if (!el) return;
     el.innerHTML = items.slice(0, 6).map((i, n) => `<a href="${safeLink(i.link)}" ${targetAttr(i.link)} class="trending-item">
       <span class="trending-num" aria-hidden="true">${n + 1}</span>
-      <div><div class="trending-text">${esc(i.title)}</div><div class="trending-source">${esc(i.source)} · ${formatPublicationDate(i.pubDate)}</div></div>
+      <div><div class="trending-text">${esc(i.title)}</div>${tasrReadMore(i)}<div class="trending-source">${esc(i.source)} · ${formatPublicationDate(i.pubDate)}</div></div>
     </a>`).join('');
   }
 
@@ -630,7 +640,9 @@
       ${ownImg(i, 'news-item-img')}
       <div class="news-item-body">
         <span class="story-label label-${esc(i.category)}">${esc(CAT_LABELS[i.category] || i.category || '')}</span>
-        <div class="news-title">${esc(i.title)}</div>${metaHTML(i)}
+        <div class="news-title">${esc(i.title)}</div>
+        ${i.tasrPreview ? `<div class="story-summary">${esc(i.description)}</div>` : ''}
+        ${tasrReadMore(i)}${metaHTML(i)}
       </div>
     </a>`;
   }
@@ -819,7 +831,7 @@
     const items = (DATA[cat] || []).slice();
     if (cat === 'ekonomika') {
       updateContext(cat);
-      NovinkoEconomy.render({ items, loaded: Object.hasOwn(DATA, cat), esc, safeLink, ownImg });
+      NovinkoEconomy.render({ items, loaded: Object.hasOwn(DATA, cat), esc, safeLink, ownImg, tasrReadMore });
       return;
     }
     if (cat === 'krypto') {

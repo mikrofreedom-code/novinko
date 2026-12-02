@@ -25,7 +25,7 @@ const { renderInline, renderBlocks } = require("../../assets/article-links");
 
 const SITE = "https://novinko.sk";
 const CATEGORY_LABELS = { slovensko: 'Slovensko', svet: 'Svet', ekonomika: 'Ekonomika',
-  krypto: 'Krypto', 'krypto-skola': 'Krypto škola', ai: 'Umelá inteligencia', sport: 'Šport',
+  krypto: 'Krypto', 'krypto-skola': 'Krypto škola', ai: 'AI a technológie', sport: 'Šport',
   zahrada: 'Záhrada', recepty: 'Recepty', horoskop: 'Horoskopy', zahady: 'Záhady a fenomény' };
 const categoryLabel = category => CATEGORY_LABELS[category] || category || 'Správy';
 
@@ -133,7 +133,7 @@ function hlavicka(theme) {
     <a href="${domov}" class="logo">novinko<span>.</span></a>
     <span class="logo-tagline">${theme === 'zahady' ? 'Záhady a fenomény' : 'Píše AI. Človek kontroluje.'}</span>
   </div>
-${THEME_HOME[theme] ? '' : '<nav class="article-nav" aria-label="Rubriky Novinka"><a href="/">Úvod</a><a href="/?rubrika=slovensko">Slovensko</a><a href="/?rubrika=svet">Svet</a><a href="/?rubrika=ekonomika">Ekonomika</a><a href="/?rubrika=krypto">Krypto</a><a href="/?rubrika=ai">Umelá inteligencia</a><a href="/?rubrika=sport">Šport</a><a href="/zahady.html">Záhady a fenomény</a><a href="/zahrada.html">Záhrada</a><a href="/horoskop.html">Horoskopy</a><a href="/archiv">Hľadať a archív</a></nav>'}
+${THEME_HOME[theme] ? '' : '<nav class="article-nav" aria-label="Rubriky Novinka"><a href="/">Úvod</a><a href="/?rubrika=slovensko">Slovensko</a><a href="/?rubrika=svet">Svet</a><a href="/?rubrika=ekonomika">Ekonomika</a><a href="/?rubrika=krypto">Krypto</a><a href="/?rubrika=ai">AI a technológie</a><a href="/?rubrika=sport">Šport</a><a href="/zahady.html">Záhady a fenomény</a><a href="/zahrada.html">Záhrada</a><a href="/horoskop.html">Horoskopy</a><a href="/archiv">Hľadať a archív</a></nav>'}
 </header>`;
 }
 

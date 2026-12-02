@@ -1473,3 +1473,11 @@ footer {
     transition:none!important;
   }
 }
+
+.tasr-read-more {
+  color: var(--text);
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}

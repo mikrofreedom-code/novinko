@@ -55,7 +55,7 @@ const csp = [
   // rádovo nižšie než pri skriptoch — cez CSS sa kód nespustí.
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: https://*.supabase.co https://www.google-analytics.com",
+  "img-src 'self' data: https://*.supabase.co https://www.google-analytics.com https://*.teraz.sk https://teraz.sk",
   // docs.google.com: archiv.html a clanok.html si ťahajú publikovaný CSV hárku
   // priamo z prehliadača (nie cez našu funkciu). Bez tohto zostane archív aj
   // každý článok prázdny — overené v prehliadači, hlásilo to
