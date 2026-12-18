@@ -4,6 +4,7 @@
 const { buildAll } = require("../lib/build");
 const { saveNews, connect } = require("../lib/store");
 const { CATS } = require("../lib/config");
+const { loadSheetArticles, saveSnapshot } = require("../lib/article-snapshot");
 
 exports.handler = async (event) => {
   connect(event);
@@ -16,7 +17,11 @@ exports.handler = async (event) => {
         saved += 1;
       }
     }
-    return { statusCode: 200, body: JSON.stringify({ ok: true, saved, fetched: new Date().toISOString() }) };
+    // Dáta pre stránky článkov. Vlastný try: ich zlyhanie nesmie pokaziť správy.
+    let articles = null;
+    try { articles = await saveSnapshot(await loadSheetArticles(15000)); }
+    catch (e) { console.error("[refresh-feeds] dáta článkov ponechané bez zmeny:", e.message); }
+    return { statusCode: 200, body: JSON.stringify({ ok: true, saved, articles, fetched: new Date().toISOString() }) };
   } catch (e) {
     console.error("[refresh-feeds] cache ponechaná bez zmeny:", e.message);
     return { statusCode: 500, body: JSON.stringify({ ok: false, error: e.message }) };

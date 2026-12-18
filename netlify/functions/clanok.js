@@ -5,10 +5,9 @@
 // nespustia — pri 15 kreditoch za deploy je toto rádovo lacnejšia cesta ako
 // generovanie stránok pri builde. Podrobnosti v netlify/lib/clanok-render.js.
 
-const { SHEET_CSV_URL } = require("../lib/config");
-const { parseCSVLine, splitCSVRecords } = require("../lib/csv");
 const { renderClanok, renderNenajdene, renderUnavailable, clanokUrl } = require("../lib/clanok-render");
-const { parseMeta } = require("../lib/zahady");
+const { loadSheetArticles, loadFromSnapshot } = require("../lib/article-snapshot");
+const { connect } = require("../lib/store");
 const { selectRelated } = require("../../assets/related-articles");
 
 const HTML = { "Content-Type": "text/html; charset=utf-8" };
@@ -31,6 +30,16 @@ function idZCesty(path) {
   return m ? m[1] : null;
 }
 
+function stranka(clanok, kandidati) {
+  const dalsie = selectRelated(clanok, kandidati)
+    .map((c) => ({ title: c.title, url: clanokUrl(c), date: c.date, category: c.category }));
+  return {
+    statusCode: 200,
+    headers: { ...HTML, ...CACHE },
+    body: renderClanok(clanok, dalsie),
+  };
+}
+
 exports.handler = async (event) => {
   const id = idZCesty(event.path)
     || (event.queryStringParameters && event.queryStringParameters.id);
@@ -39,36 +48,28 @@ exports.handler = async (event) => {
     return { statusCode: 404, headers: HTML, body: renderNenajdene() };
   }
 
-  let riadky;
+  // Rýchla cesta: pripravené dáta z Blobs (plní ich refresh-feeds).
+  connect(event);
+  let pripravene = null;
+  try { pripravene = await loadFromSnapshot(id); }
+  catch (e) { console.error("[clanok] pripravené dáta sa nedajú načítať:", e.message); }
+  if (pripravene?.fresh) return stranka(pripravene.article, pripravene.related);
+
+  // Nový článok alebo staré dáta: rozhoduje hárok. Len on smie povedať 404.
+  let clanky;
   try {
-    const res = await fetch(SHEET_CSV_URL, { signal: AbortSignal.timeout(SHEET_TIMEOUT_MS) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    riadky = splitCSVRecords(await res.text()).slice(1);
+    clanky = await loadSheetArticles(SHEET_TIMEOUT_MS);
   } catch (e) {
     console.error("[clanok] hárok sa nedá načítať:", e.message);
+    if (pripravene) return stranka(pripravene.article, pripravene.related);
     // 503 a nie 404 — Google pri 404 adresu z indexu vyhodí, pri 503 sa vráti.
     return { statusCode: 503, headers: { ...HTML, "Retry-After": "300", "Cache-Control": "no-store" },
       body: renderUnavailable("", null) };
   }
 
-  const clanky = riadky.map((line) => {
-    const [cid, title, perex, content, source, date, category, imageUrl, imageCredit, metaCell] = parseCSVLine(line);
-    if (!cid || !title) return null;
-    return { id: cid, title, perex, content, source, date, category, imageUrl, imageCredit,
-      mystery: category === 'zahady' ? parseMeta(metaCell) : {} };
-  }).filter(Boolean);
-
   const clanok = clanky.find((c) => c.id === id);
   if (!clanok) {
     return { statusCode: 404, headers: HTML, body: renderNenajdene() };
   }
-
-  const dalsie = selectRelated(clanok, clanky)
-    .map((c) => ({ title: c.title, url: clanokUrl(c), date: c.date, category: c.category }));
-
-  return {
-    statusCode: 200,
-    headers: { ...HTML, ...CACHE },
-    body: renderClanok(clanok, dalsie),
-  };
+  return stranka(clanok, clanky);
 };
