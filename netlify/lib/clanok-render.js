@@ -222,14 +222,16 @@ function obal({ title, description, canonical, image, date, telo, jsonLd, theme,
        náhľad a hlavne NEZARADÍ stránku do Discoveru — toho kanála, ktorý sype
        články ľuďom do telefónu. Je to podmienka, nie odporúčanie. -->
   <meta name="robots" content="${noindex ? 'noindex, follow' : 'max-image-preview:large, max-snippet:-1, max-video-preview:-1'}" />
-  <link rel="canonical" href="${esc(canonical)}" />
-  <meta property="og:type" content="article" />
+${canonical ? `  <link rel="canonical" href="${esc(canonical)}" />\n` : ''}  <meta property="og:type" content="article" />
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
-  <meta property="og:url" content="${esc(canonical)}" />
+${canonical ? `  <meta property="og:url" content="${esc(canonical)}" />\n` : ''}  <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />
   <meta property="og:site_name" content="Novinko" />
 ${image ? `  <meta property="og:image" content="${esc(image)}" />\n` : ""}${date ? `  <meta property="article:published_time" content="${esc(date)}" />\n` : ""}  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?${fonts}&display=swap" rel="stylesheet" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="/clanok.css" />
   <link rel="stylesheet" href="/assets/article-search.css" />
   <link rel="stylesheet" href="/assets/consent.css" />
@@ -429,9 +431,9 @@ function renderSearch({ query, total, page, pages, pageSize, items }) {
     </div>` });
 }
 
-function renderUnavailable(query = '') {
+function renderUnavailable(query = '', canonical = SITE + '/archiv') {
   return obal({ title: 'Články sa nepodarilo načítať — Novinko', description: 'Dočasne nedostupný prehľad článkov.',
-    canonical: SITE + '/archiv', noindex: true,
+    canonical, noindex: true,
     telo: `<div class="article-wrap"><h1 class="article-title">Články sa nepodarilo načítať.</h1><p>Skúste to, prosím, o chvíľu znova.</p>${searchForm(query)}</div>` });
 }
 
@@ -490,7 +492,7 @@ function renderNenajdene() {
   return obal({
     title: "Článok nenájdený — Novinko",
     description: "Požadovaný článok neexistuje alebo bol odstránený.",
-    canonical: `${SITE}/`,
+    noindex: true,
     telo: `<div class="article-wrap">
   <h1 class="article-title">Článok nenájdený</h1>
   <div class="article-perex">Odkaz je neplatný alebo bol článok odstránený.</div>

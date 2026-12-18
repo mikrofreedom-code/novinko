@@ -2,6 +2,7 @@
 // bez editovania Google Sheetu ručne (to je krehké, ľahko sa pokazí formát).
 // Chránené jednoduchým zdieľaným heslom (MANUAL_PUBLISH_SECRET).
 
+const { checkArticle } = require('../lib/article-check');
 const { articleToRow } = require("../lib/article-row");
 const { slugify } = require("../lib/clanok-render");
 const { validateMystery, sameTopic, parseMeta, validArticleImageUrl } = require("../lib/zahady");
@@ -92,6 +93,8 @@ exports.handler = async (event) => {
   if (!headline || !text) {
     return { statusCode: 400, body: JSON.stringify({ error: "chýba titulok alebo text článku" }) };
   }
+  const problem = checkArticle({ headline, perex, text });
+  if (problem) return { statusCode: 400, body: JSON.stringify({ error: problem }) };
 
   // Naplánovanie: formulár posiela už hotový ISO string (new Date(...).toISOString()
   // v prehliadači, viď publikovat.html) — tu len over, že je to platný dátum

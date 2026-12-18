@@ -36,7 +36,7 @@ exports.handler = async (event = {}) => {
   const query = cleanQuery(params.q);
   let riadky;
   try {
-    const res = await fetch(SHEET_CSV_URL);
+    const res = await fetch(SHEET_CSV_URL, { signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     riadky = splitCSVRecords(await res.text()).slice(1);
   } catch (e) {
