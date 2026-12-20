@@ -26,7 +26,8 @@ async function loadSheetArticles(timeoutMs) {
     const [id, title, perex, content, source, date, category, imageUrl, imageCredit, meta] = parseCSVLine(line);
     if (!id || !title) return null;
     return { id, title, perex, content, source, date, category, imageUrl, imageCredit,
-      mystery: category === 'zahady' ? parseMeta(meta) : {} };
+      mystery: category === 'zahady' ? parseMeta(meta) : {},
+      ...(category === 'zahrada' && parseMeta(meta).diy ? { diy: parseMeta(meta).diy } : {}) };
   }).filter(Boolean);
 }
 

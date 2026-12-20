@@ -257,6 +257,13 @@ const THEME_LABEL = { zahrada: { home: "/zahrada.html", back: "← Celá rubrika
 
 function renderClanok(article, dalsie = []) {
   const { title, perex, content, source, date, category, imageUrl, imageCredit } = article;
+  // DIY návod má vlastnú šablónu. Pri chybnom JSON ostane obyčajný článok.
+  if (category === 'zahrada' && article.diy) {
+    const { validateGuide, renderGuide } = require('./diy');
+    if (!validateGuide(article.diy).length) {
+      return renderGuide(article.diy, { article, url: clanokUrl(article), dalsie, share: shareBar(title, clanokUrl(article)) });
+    }
+  }
   const mystery = category === 'zahady' ? (article.mystery || {}) : {};
   const theme = THEME_CSS[category] ? category : null;
   const label = THEME_LABEL[category] ?? { home: "/", back: "← Všetky správy", dalsie: "Pokračujte v čítaní" };
@@ -501,4 +508,4 @@ function renderNenajdene() {
   });
 }
 
-module.exports = { renderClanok, renderArchiv, renderSearch, renderUnavailable, renderNenajdene, clanokUrl, slugify, esc, SITE };
+module.exports = { renderPage: obal, renderClanok, renderArchiv, renderSearch, renderUnavailable, renderNenajdene, clanokUrl, slugify, esc, SITE };

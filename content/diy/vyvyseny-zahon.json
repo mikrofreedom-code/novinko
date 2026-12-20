@@ -1,0 +1,135 @@
+{
+  "type": "DIY_GUIDE",
+  "title": "Ako si vyrobiť vyvýšený záhon",
+  "seoTitle": "Vyvýšený záhon svojpomocne: materiál a postup",
+  "intro": "Drevený vyvýšený záhon s rozmermi 200 × 100 × 40 cm zvládnete s bežným náradím za jedno popoludnie. Nájdete tu rozpis materiálu, nákresy a postup krok za krokom.",
+  "metaDescription": "Vyvýšený záhon 200 × 100 × 40 cm: rozpis materiálu, technické nákresy, postup v 8 krokoch a najčastejšie chyby.",
+  "difficulty": "lahke",
+  "duration": "3 – 5 hodín",
+  "dimensions": "200 × 100 × 40 cm",
+  "hero": {
+    "src": "/assets/diy/zahon-podorys.svg",
+    "alt": "Pôdorys vyvýšeného záhonu 200 × 100 cm so šiestimi stĺpikmi a priečkou v strede"
+  },
+  "materials": [
+    {
+      "name": "Dosky smrekovec, 200 × 20 × 2,4 cm (dlhé strany)",
+      "quantity": 4,
+      "unit": "ks",
+      "price": 36
+    },
+    {
+      "name": "Dosky smrekovec, 200 × 20 × 2,4 cm (narežú sa na krátke strany 4 × 95,2 cm)",
+      "quantity": 2,
+      "unit": "ks",
+      "price": 18
+    },
+    {
+      "name": "Hranol 7 × 7 cm, dĺžka 250 cm (6 stĺpikov po 40 cm)",
+      "quantity": 1,
+      "unit": "ks",
+      "price": 9
+    },
+    {
+      "name": "Lata 4 × 6 cm, dĺžka 100 cm (priečka v strede, 95,2 cm)",
+      "quantity": 1,
+      "unit": "ks",
+      "price": 2
+    },
+    {
+      "name": "Nerezové alebo exteriérové vruty 5 × 60 mm",
+      "quantity": 50,
+      "unit": "ks",
+      "price": 6
+    },
+    {
+      "name": "Pozinkované pletivo proti hlodavcom, 220 × 120 cm",
+      "quantity": 1,
+      "unit": "ks",
+      "price": 8
+    },
+    {
+      "name": "Nopová alebo jazierková fólia na steny, 620 × 50 cm",
+      "quantity": 1,
+      "unit": "ks",
+      "price": 10
+    }
+  ],
+  "priceNote": "Ceny sú pracovný odhad na overenie v predajni (december 2026), nie cenová ponuka. Náplň záhonu v nich nie je.",
+  "tools": [
+    "Akumulátorový skrutkovač",
+    "Ručná alebo priamočiara píla",
+    "Vrták 4 mm na predvŕtanie",
+    "Meter, uholník a ceruzka",
+    "Vodováha",
+    "Nožnice na pletivo",
+    "Sponkovačka",
+    "Pracovné rukavice a ochranné okuliare"
+  ],
+  "drawings": [
+    {
+      "src": "/assets/diy/zahon-bokorys.svg",
+      "alt": "Bočný pohľad: dve rady 20 cm dosiek, výška 40 cm, poloha vrutov",
+      "caption": "Dve rady dosiek nad sebou, v každom spoji dva vruty."
+    },
+    {
+      "src": "/assets/diy/zahon-vrstvy.svg",
+      "alt": "Rez záhonom: pletivo na dne, 10 cm konárov, 10 cm lístia a trávy, 20 cm zeminy s kompostom",
+      "caption": "Spolu približne 0,74 m³ náplne, z toho asi 0,37 m³ zeminy."
+    }
+  ],
+  "safety": [
+    "Pri rezaní a vŕtaní používajte ochranné okuliare, dosku majte pevne upnutú.",
+    "Hrany pletiva sú ostré, pracujte v rukaviciach.",
+    "Nepoužívajte staré impregnované drevo ani železničné podvaly. Látky z nich môžu prejsť do pôdy.",
+    "Naplnený záhon je veľmi ťažký. Nestavajte ho na balkóne ani terase bez overenia nosnosti."
+  ],
+  "steps": [
+    {
+      "title": "Vyberte miesto a vyrovnajte plochu",
+      "text": "Záhon umiestnite na slnečné miesto, ideálne dlhšou stranou od východu na západ. Odstráňte mačinu a plochu urovnajte podľa vodováhy."
+    },
+    {
+      "title": "Narežte drevo",
+      "text": "Z dvoch dosiek narežte štyri kusy po 95,2 cm. Z hranola narežte šesť stĺpikov po 40 cm."
+    },
+    {
+      "title": "Zostavte dlhé steny",
+      "text": "Dve dosky položte nad seba na tri stĺpiky: na oboch koncoch ich odsaďte o 2,4 cm (hrúbka krátkej dosky), tretí dajte do stredu. Predvŕtajte a priskrutkujte dvoma vrutmi na dosku a stĺpik. Rovnako spravte druhú stenu."
+    },
+    {
+      "title": "Spojte rám",
+      "text": "Dlhé steny postavte na hranu a medzi ich konce vložte krátke dosky. Priskrutkujte ich do rohových stĺpikov. Uhlopriečky rámu musia byť rovnako dlhé."
+    },
+    {
+      "title": "Vložte priečku",
+      "text": "Medzi dlhé steny vložte latu dlhú 95,2 cm tak, aby priliehala k boku oboch stredných stĺpikov, asi 5 cm pod horným okrajom. Do každého stĺpika ju priskrutkujte dvoma vrutmi cez bok laty, po predvŕtaní. Priečka drží obe dlhé steny k sebe a po naplnení ju zakryje zemina."
+    },
+    {
+      "title": "Upevnite pletivo",
+      "text": "Na dno rozprestrite pletivo, okraje vytiahnite asi 10 cm po stenách a prisponkujte."
+    },
+    {
+      "title": "Obložte steny fóliou",
+      "text": "Fóliu prisponkujte na vnútorné steny. Dno nechajte voľné, aby mohla voda odtekať."
+    },
+    {
+      "title": "Naplňte záhon",
+      "text": "Dolu dajte konáre, na ne lístie a trávu, navrch zeminu s kompostom. Vrstvy priebežne udupte a polejte. Náplň prvý rok sadne, zeminu potom doplňte."
+    }
+  ],
+  "mistakes": [
+    "Chýbajúca priečka v strede: stredné stĺpiky samy nestačia a dlhé steny sa tlakom zeminy vyduja.",
+    "Fólia aj na dne: voda nemá kam odtiecť.",
+    "Skrutkovanie bez predvŕtania: konce dosiek praskajú.",
+    "Záhon širší ako asi 120 cm: do stredu sa nedá pohodlne dočiahnuť."
+  ],
+  "alternatives": [
+    "Smrek je lacnejší, v styku so zeminou však vydrží kratšie ako smrekovec.",
+    "Namiesto dosiek možno použiť palisády, tehly alebo kov. Materiál aj postup sa potom líšia.",
+    "Namiesto laty možno steny spojiť pozinkovanou dierovanou páskou. Inou možnosťou sú dlhšie stredné stĺpiky zapustené do zeme."
+  ],
+  "maintenance": "Raz ročne skontrolujte spoje a priečku a doplňte zeminu a kompost. Životnosť dreva závisí od druhu, vlhkosti a stanovišťa, preto ju neudávame v rokoch.",
+  "conclusion": "Pred nákupom si overte skutočné rozmery dosiek v predajni. Ak sa hrúbka líši od 2,4 cm, upravte podľa nej dĺžku krátkych dosiek.",
+  "cardImage": "https://novinko.sk/assets/diy/zahon-karta.png"
+}
