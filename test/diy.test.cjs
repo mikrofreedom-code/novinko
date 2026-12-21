@@ -50,7 +50,7 @@ test('zverejnený návod je indexovateľný a vykreslí sa cez stránku článku
 test('pätička má všetky profily a zdieľanie nesie označenie siete', () => {
   const { renderClanok } = require('../netlify/lib/clanok-render');
   const html = renderClanok({ id: '179000000000002', title: 'T', perex: 'P', content: 'x', source: 'N |', date: '2026-12-20T10:00:00.000Z', category: 'ai', mystery: {} });
-  for (const url of ['instagram.com/novinko.sk', 'facebook.com/novinko.sk', 'tiktok.com/@novinko.sk', 'x.com/novinkosk']) assert.match(html, new RegExp(url.replace(/[.@/]/g, '\\$&')));
+  for (const url of ['instagram.com/novinko.sk', 'facebook.com/profile.php?id=61594225295172', 'tiktok.com/@novinko.sk', 'x.com/novinkosk']) assert.match(html, new RegExp(url.replace(/[.@/?]/g, '\\$&')));
   for (const network of ['facebook', 'x', 'whatsapp', 'telegram']) assert.match(html, new RegExp(`utm_source%3D${network}%26utm_medium%3Dsocial`));
   assert.match(require('../netlify/lib/site-identity').siteIdentityJsonLd(), /instagram\.com\/novinko\.sk/);
 });
