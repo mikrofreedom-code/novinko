@@ -16,7 +16,7 @@ const publisher = {
     name: 'Powerlink s. r. o.',
     identifier: '56985843',
   },
-  sameAs: ['https://www.tiktok.com/@novinko.sk', 'https://x.com/novinkosk'],
+  sameAs: ['https://www.tiktok.com/@novinko.sk', 'https://www.instagram.com/novinko.sk/', 'https://www.facebook.com/novinko.sk', 'https://x.com/novinkosk'],
 };
 
 function siteIdentityJsonLd() {
