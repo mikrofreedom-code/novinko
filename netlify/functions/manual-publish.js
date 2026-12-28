@@ -67,6 +67,23 @@ exports.handler = async (event) => {
   }
   await clearFailures(ip);
 
+  // One picture for the article body. Publishes nothing, only returns its address.
+  if (body.action === 'upload') {
+    if (!POVOLENE_TYPY.includes(body.imageType)) {
+      return { statusCode: 400, body: JSON.stringify({ error: `nepodporovaný typ obrázka: ${body.imageType || 'neznámy'}` }) };
+    }
+    const buffer = Buffer.from(String(body.imageBase64 || ''), 'base64');
+    if (!buffer.length) return { statusCode: 400, body: JSON.stringify({ error: 'fotku sa nepodarilo prečítať' }) };
+    if (buffer.length > MAX_FOTO_MB * 1024 * 1024) {
+      return { statusCode: 413, body: JSON.stringify({ error: `fotka je väčšia ako ${MAX_FOTO_MB} MB` }) };
+    }
+    try {
+      return { statusCode: 200, body: JSON.stringify({ ok: true, url: await uploadUserImage(buffer, body.imageType) }) };
+    } catch (e) {
+      return { statusCode: 500, body: JSON.stringify({ error: e.message }) };
+    }
+  }
+
   const articleId = String(body.articleId || '').trim();
   let original = null;
   if (articleId) {

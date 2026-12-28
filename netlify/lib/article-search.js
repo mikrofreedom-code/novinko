@@ -1,4 +1,5 @@
 // Search existing published content; no extra service or model calls.
+const { stripImages } = require('../../assets/article-links');
 const PAGE_SIZE = 20;
 const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const cleanQuery = value => String(value || '').replace(/\s+/g, ' ').trim().slice(0, 160);
@@ -9,7 +10,7 @@ function searchArticles(articles, query, requestedPage = 1) {
   const matches = articles.map(article => {
     const title = normalize(article.title);
     const perex = normalize(article.perex);
-    const body = normalize(article.content);
+    const body = normalize(stripImages(article.content));
     if (!terms.every(term => title.includes(term) || perex.includes(term) || body.includes(term))) return null;
     const score = terms.reduce((n, term) => n + (title.includes(term) ? 5 : perex.includes(term) ? 2 : 1), 0);
     return { article, score };

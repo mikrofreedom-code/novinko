@@ -21,7 +21,7 @@ const { normalize: normalizeSources } = require("../../assets/zahady/sources");
 
 const { PARAGRAPH_DELIM } = require("./config");
 const { SUBCATEGORIES, CONTENT_TYPES, SERIES } = require("./zahady");
-const { renderInline, renderBlocks } = require("../../assets/article-links");
+const { renderInline, renderBlocks, stripImages } = require("../../assets/article-links");
 
 const SITE = "https://novinko.sk";
 const CATEGORY_LABELS = { slovensko: 'Slovensko', svet: 'Svet', ekonomika: 'Ekonomika',
@@ -271,7 +271,7 @@ function renderClanok(article, dalsie = []) {
   const sourceParts = String(source || "").split("|");
   const sourceName = (sourceParts[0] || "").trim();
   const sourceLink = (sourceParts[1] || "").trim();
-  const popis = (mystery.metaDescription || perex || String(content || "").slice(0, 200)).replace(/\s+/g, " ").trim().slice(0, 300);
+  const popis = (mystery.metaDescription || perex || stripImages(content).slice(0, 200)).replace(/\s+/g, " ").trim().slice(0, 300);
   const mysterySources = normalizeSources(mystery.sources);
   const mysteryLabel = SUBCATEGORIES[mystery.subcategory] || 'Záhady a fenomény';
   const mysteryContext = category === 'zahady'

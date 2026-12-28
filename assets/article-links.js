@@ -58,8 +58,31 @@
     return html + esc(text.slice(end));
   }
 
+  // Images inside the body: ![caption](address). Only our own storage and assets,
+  // which is also all the site CSP lets the browser load.
+  const IMAGE_SRC = String.raw`(?:https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/|\/assets\/)[A-Za-z0-9/_.-]+\.(?:jpe?g|png|webp|gif|avif)`;
+  const IMAGE = String.raw`!\[((?:\\.|[^\]\\\r\n])*)\]\((${IMAGE_SRC})\)`;
+
+  function imageMarkup(caption, url) {
+    if (!new RegExp(`^${IMAGE_SRC}$`).test(String(url))) throw new Error('Obrázok musí byť z úložiska Novinka.');
+    const text = String(caption ?? '').replace(/[\r\n]+/g, ' ').replace(/¶/g, '').trim();
+    return `![${text.replace(/[\\[\]]/g, '\\$&')}](${url})`;
+  }
+
+  // For descriptions and search, where the markup must not show up as text.
+  function stripImages(value) {
+    return String(value ?? '').replace(new RegExp(IMAGE, 'g'), ' ');
+  }
+
+  function renderImage(caption, url) {
+    const text = caption.replace(/\\([\\[\]])/g, '$1').trim();
+    return `<figure class="article-figure article-inline"><img src="${esc(url)}" alt="${esc(text)}" class="article-img" loading="lazy">${text ? `<figcaption class="img-credit">${esc(text)}</figcaption>` : ''}</figure>`;
+  }
+
   function renderBlocks(value, headings = false) {
-    const lines = String(value ?? '').replace(/\r\n?/g, '\n').replace(/\s*¶¶\s*/g, '\n\n').split('\n');
+    const lines = String(value ?? '').replace(/\r\n?/g, '\n').replace(/\s*¶¶\s*/g, '\n\n')
+      // An image always forms its own block, even when typed next to a sentence.
+      .replace(new RegExp(IMAGE, 'g'), '\n\n$&\n\n').split('\n');
     const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, '|'));
     const row = line => /^\s*\|.*\|\s*$/.test(line);
     const output = []; let paragraph = [];
@@ -79,10 +102,14 @@
           body.push(cells(lines[j])); i = j;
         }
         output.push('<div class="article-table" role="region" aria-label="Tabuľka v článku" tabindex="0"><table><thead><tr>' + header.map(cell => `<th scope="col">${renderInline(cell)}</th>`).join('') + '</tr></thead><tbody>' + body.map(cells => '<tr>' + cells.map(cell => `<td>${renderInline(cell)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
+      } else if (new RegExp(`^${IMAGE}$`).test(lines[i].trim())) {
+        flush();
+        const [, caption, url] = lines[i].trim().match(new RegExp(`^${IMAGE}$`));
+        output.push(renderImage(caption, url));
       } else if (!lines[i].trim()) flush();
       else paragraph.push(lines[i]);
     }
     flush(); return output.join('\n');
   }
-  return { renderInline, renderBlocks, linkMarkup, normalizeUrl };
+  return { renderInline, renderBlocks, linkMarkup, normalizeUrl, imageMarkup, stripImages };
 });

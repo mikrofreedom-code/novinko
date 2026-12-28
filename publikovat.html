@@ -26,9 +26,11 @@
   #preview figcaption { margin-top: 5px; font-size: .82rem; color: #666; }
   .secondary { background: #eee; color: #111; margin-right: 8px; }
   .article-link-button { margin-top: 8px; padding: 8px 12px; }
-  #articleLinkDialog { width: min(440px, calc(100% - 48px)); border: 1px solid #ccc; border-radius: 8px; padding: 20px; }
-  #articleLinkDialog::backdrop { background: rgba(0,0,0,.4); }
-  #articleLinkDialog h2 { margin: 0; font-size: 1.2rem; }
+  #articleLinkDialog, #articleImageDialog { width: min(440px, calc(100% - 48px)); border: 1px solid #ccc; border-radius: 8px; padding: 20px; }
+  #articleLinkDialog::backdrop, #articleImageDialog::backdrop { background: rgba(0,0,0,.4); }
+  #articleLinkDialog h2, #articleImageDialog h2 { margin: 0; font-size: 1.2rem; }
+  #articleImageDialog button { margin-top: 10px; }
+  #preview .article-inline img { object-fit: contain; }
   #articleLinkError { color: #8a1a1a; }
   #preview a { overflow-wrap: anywhere; }
 
@@ -78,6 +80,8 @@
   </label>
   <button type="button" id="insertLinkBtn" class="secondary article-link-button">Vložiť odkaz</button>
   <small>Označ slová v texte a vlož k nim odkaz. Klikateľné budú aj priamo vložené adresy https://…</small>
+  <button type="button" id="insertImageBtn" class="secondary article-link-button">Vložiť obrázok</button>
+  <small>Klikni v texte tam, kde má byť obrázok. Poradie skontroluj cez Náhľad.</small>
 
   <label>Kategória
     <select name="category" id="categorySelect">
@@ -223,6 +227,24 @@
 <div id="preview" aria-live="polite"></div>
 <div id="status"></div>
 
+<dialog id="articleImageDialog" aria-labelledby="articleImageTitle">
+  <form id="articleImageForm">
+    <h2 id="articleImageTitle">Vložiť obrázok</h2>
+    <label>Fotka
+      <input type="file" id="articleImageFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
+    </label>
+    <label>Popis pod obrázkom
+      <input type="text" id="articleImageCaption" maxlength="200" placeholder="Napríklad: Hotový záhon po osadení">
+    </label>
+    <label>Autor alebo pôvod
+      <input type="text" id="articleImageCredit" maxlength="100" placeholder="Napríklad: Foto: Novinko, alebo Ilustrácia vytvorená AI">
+    </label>
+    <small id="articleImageError" role="alert"></small>
+    <button type="submit" id="articleImageOk">Nahrať a vložiť</button>
+    <button type="button" id="articleImageCancel" class="secondary">Zrušiť</button>
+  </form>
+</dialog>
+
 <dialog id="articleLinkDialog" aria-labelledby="articleLinkTitle">
   <form id="articleLinkForm">
     <h2 id="articleLinkTitle">Vložiť odkaz</h2>
@@ -276,6 +298,52 @@ async function zmensiFotku(subor) {
     return povodne;
   }
 }
+
+// Obrázok do textu: zmenší sa, nahrá a na miesto kurzora sa vloží ![popis](adresa).
+(() => {
+  const el = (id) => document.getElementById(id);
+  const dialog = el('articleImageDialog'), field = el('textField'), error = el('articleImageError');
+  const ok = el('articleImageOk');
+  let at = 0;
+  el('insertImageBtn').addEventListener('click', () => {
+    at = field.selectionEnd;
+    el('articleImageForm').reset();
+    error.textContent = '';
+    dialog.showModal();
+  });
+  el('articleImageCancel').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => field.focus());
+  el('articleImageForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const file = el('articleImageFile').files[0];
+    const password = el('f').elements.password.value;
+    if (!password) { error.textContent = 'Najprv vyplň heslo vo formulári.'; return; }
+    if (!file) { error.textContent = 'Vyber fotku.'; return; }
+    ok.disabled = true;
+    error.textContent = 'Nahrávam…';
+    try {
+      const { blob, typ } = await zmensiFotku(file);
+      if (blob.size > 4 * 1024 * 1024) throw new Error('Fotka má aj po zmenšení viac ako 4 MB.');
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      const res = await fetch('/.netlify/functions/manual-publish', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'upload', password, imageBase64: btoa(bin), imageType: typ }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Nahratie zlyhalo.');
+      const caption = [el('articleImageCaption').value.trim(), el('articleImageCredit').value.trim()].filter(Boolean).join(' · ');
+      field.setRangeText('\n\n' + NovinkoLinks.imageMarkup(caption, data.url) + '\n\n', at, at, 'end');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      dialog.close();
+    } catch (err) {
+      error.textContent = err.message;
+    } finally {
+      ok.disabled = false;
+    }
+  });
+})();
 
 // Prepínanie "Text článku" ↔ štruktúrovaný "Recept" podľa kategórie. Bez
 // tohto by pri recepte ostal prázdny povinný textarea (required) a formulár
