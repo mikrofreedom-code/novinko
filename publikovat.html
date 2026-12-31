@@ -31,7 +31,15 @@
   #articleLinkDialog h2, #articleImageDialog h2 { margin: 0; font-size: 1.2rem; }
   #articleImageDialog button { margin-top: 10px; }
   #preview .article-inline img { object-fit: contain; }
-  #articleLinkError { color: #8a1a1a; }
+  #articleLinkError, #articleImageError, .scheduled-error { color: #8a1a1a; }
+  #articleImageError { display: block; margin-top: 8px; font-size: 1rem; font-weight: bold; }
+  #scheduledBtn { margin-top: 24px; }
+  .scheduled-item { border: 1px solid #d8d0c1; border-radius: 6px; padding: 12px; margin: 12px 0; overflow-wrap: anywhere; }
+  .scheduled-item h3 { margin: 4px 0 8px; }
+  .scheduled-item img { max-width: 100%; height: auto; max-height: 180px; }
+  .scheduled-item details { margin: 8px 0; }
+  .scheduled-item figure { margin: 10px 0; }
+  .scheduled-perex { font-weight: bold; }
   #preview a { overflow-wrap: anywhere; }
 
 .article-table { width:100%; overflow-x:auto; margin:24px 0; }
@@ -226,6 +234,9 @@
 
 <div id="preview" aria-live="polite"></div>
 <div id="status"></div>
+
+<button type="button" id="scheduledBtn" class="secondary">Naplánované články</button>
+<div id="scheduledList" aria-live="polite"></div>
 
 <dialog id="articleImageDialog" aria-labelledby="articleImageTitle">
   <form id="articleImageForm">
@@ -590,5 +601,6 @@ document.getElementById('f').addEventListener('submit', async (e) => {
 });
 </script>
 <script src="/assets/zahady/draft.js"></script>
+<script src="/assets/scheduled-list.js"></script>
 </body>
 </html>

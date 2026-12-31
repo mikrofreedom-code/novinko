@@ -44,6 +44,17 @@ function clientIp(event) {
       || "unknown";
 }
 
+// A queued Sheet row in the shape the form understands.
+function scheduledItem({ row, publishAt }) {
+  const [source, sourceUrl] = String(row[4] || '').split('|').map((s) => s.trim());
+  return {
+    id: row[0], publishAt, headline: row[1], perex: row[2],
+    text: String(row[3] || '').replace(/\s*¶¶\s*/g, '\n\n'),
+    source: source === '—' ? '' : source, sourceUrl: sourceUrl || '',
+    category: row[6], imageUrl: row[7], imageCredit: row[8], meta: parseMeta(row[9]),
+  };
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return { statusCode: 405, body: JSON.stringify({ error: "len POST" }) };
@@ -79,6 +90,27 @@ exports.handler = async (event) => {
     }
     try {
       return { statusCode: 200, body: JSON.stringify({ ok: true, url: await uploadUserImage(buffer, body.imageType) }) };
+    } catch (e) {
+      return { statusCode: 500, body: JSON.stringify({ error: e.message }) };
+    }
+  }
+
+  // Scheduled articles wait in Blobs; the form may list them and cancel one.
+  if (body.action === 'scheduled' || body.action === 'cancel') {
+    try {
+      const list = await loadScheduled();
+      if (body.action === 'scheduled') {
+        const items = list.map(scheduledItem).sort((a, b) => a.publishAt.localeCompare(b.publishAt));
+        return { statusCode: 200, body: JSON.stringify({ ok: true, items }) };
+      }
+      const found = list.find((x) => x.row[0] === String(body.id));
+      if (!found) return { statusCode: 404, body: JSON.stringify({ error: 'Článok už vo fronte nie je. Možno práve vyšiel.' }) };
+      // Too close to its time: publish-scheduled may be writing it right now.
+      if (Date.parse(found.publishAt) - Date.now() < 60000) {
+        return { statusCode: 409, body: JSON.stringify({ error: 'Článok sa práve zverejňuje, zrušiť ho už nemožno.' }) };
+      }
+      await saveScheduled(list.filter((x) => x !== found));
+      return { statusCode: 200, body: JSON.stringify({ ok: true, item: scheduledItem(found) }) };
     } catch (e) {
       return { statusCode: 500, body: JSON.stringify({ error: e.message }) };
     }
