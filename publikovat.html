@@ -40,6 +40,15 @@
   .scheduled-item details { margin: 8px 0; }
   .scheduled-item figure { margin: 10px 0; }
   .scheduled-perex { font-weight: bold; }
+  #aiDialog { width: min(560px, calc(100% - 32px)); box-sizing: border-box; border: 1px solid #ccc; border-radius: 8px; padding: 16px; }
+  #aiDialog::backdrop { background: rgba(0,0,0,.4); }
+  #aiDialog h2 { margin: 0; font-size: 1.2rem; }
+  #aiDialog button { margin-top: 10px; }
+  #aiInput { min-height: 220px; }
+  #aiMessage { display: block; margin-top: 8px; font-size: 1rem; font-weight: bold; color: #8a1a1a; }
+  #aiBtn { margin-top: 16px; }
+  #aiNotesBox { margin-top: 10px; padding: 10px; background: #f8f6f1; border: 1px solid #d8d0c1; }
+  #aiNotes { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px; }
   #preview a { overflow-wrap: anywhere; }
 
 .article-table { width:100%; overflow-x:auto; margin:24px 0; }
@@ -73,6 +82,12 @@
     <small>Ak je téma už publikovaná, načítaj ju podľa ID a uprav pôvodný článok. Jeho adresa zostane rovnaká.</small>
   </label>
   <button type="button" id="loadArticleBtn" class="secondary">Načítať článok na úpravu</button>
+
+  <button type="button" id="aiBtn" class="secondary">Vložiť článok z AI</button>
+  <details id="aiNotesBox" hidden>
+    <summary>Poznámky od AI (nezverejňujú sa)</summary>
+    <div id="aiNotes"></div>
+  </details>
 
   <label>Titulok
     <input type="text" name="headline" required>
@@ -237,6 +252,17 @@
 
 <button type="button" id="scheduledBtn" class="secondary">Naplánované články</button>
 <div id="scheduledList" aria-live="polite"></div>
+
+<dialog id="aiDialog" aria-labelledby="aiTitle">
+  <h2 id="aiTitle">Vložiť článok z AI</h2>
+  <label>Sem vlož celú odpoveď od AI
+    <textarea id="aiInput"></textarea>
+  </label>
+  <small id="aiMessage" role="alert"></small>
+  <button type="button" id="aiFill">Vyplniť formulár</button>
+  <button type="button" id="aiInstruction" class="secondary">Skopírovať pokyn pre AI</button>
+  <button type="button" id="aiCancel" class="secondary">Zrušiť</button>
+</dialog>
 
 <dialog id="articleImageDialog" aria-labelledby="articleImageTitle">
   <form id="articleImageForm">
@@ -602,5 +628,6 @@ document.getElementById('f').addEventListener('submit', async (e) => {
 </script>
 <script src="/assets/zahady/draft.js"></script>
 <script src="/assets/scheduled-list.js"></script>
+<script src="/assets/ai-article.js"></script>
 </body>
 </html>
