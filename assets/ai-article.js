@@ -19,7 +19,7 @@ Odpovedz IBA v tomto tvare, v jednom bloku kódu, aby sa dal skopírovať naraz:
 
 TITULOK: (najviac 90 znakov, v jednom riadku)
 PEREX: (1 až 2 vety)
-RUBRIKA: (jedna z: AI, Krypto, Krátko z krypta, Krypto škola, Slovensko, Svet, Ekonomika, Šport, Záhrada)
+RUBRIKA: (jedna z: AI, Krypto, Krátko z krypta, Krypto škola, Slovensko, Svet, Ekonomika, Šport, Dom a záhrada)
 ZDROJ: (názov hlavného zdroja)
 ODKAZ: (presná adresa hlavného zdroja)
 TEXT:
@@ -29,7 +29,7 @@ POZNÁMKY:
 
   const KEYS = { TITULOK: 'headline', PEREX: 'perex', RUBRIKA: 'category', ZDROJ: 'source', ODKAZ: 'sourceUrl', TEXT: 'text', POZNAMKY: 'notes' };
   const CATEGORIES = { 'ai': 'ai', 'krypto': 'krypto', 'kratko z krypta': 'krypto-kratko', 'krypto skola': 'krypto-skola',
-    'slovensko': 'slovensko', 'svet': 'svet', 'ekonomika': 'ekonomika', 'sport': 'sport', 'zahrada': 'zahrada' };
+    'slovensko': 'slovensko', 'svet': 'svet', 'ekonomika': 'ekonomika', 'sport': 'sport', 'zahrada': 'zahrada', 'dom a zahrada': 'zahrada' };
   const plain = (value) => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
   // Chat apps leave citation marks and Markdown behind; none of it belongs on the page.

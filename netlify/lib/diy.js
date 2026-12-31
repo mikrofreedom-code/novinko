@@ -65,7 +65,7 @@ ${total == null ? '' : `<tfoot><tr><th scope="row" colspan="2">Spolu</th><td>${e
   const sources = list(guide.sources).length ? `<ul>${guide.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)}</a></li>`).join('')}</ul>` : '';
 
   const telo = `<div class="article-wrap diy">
-  <a href="/zahrada.html" class="back-link">← Záhrada</a>
+  <a href="/zahrada.html" class="back-link">← Dom a záhrada</a>
   <p class="diy-kicker">Urob si sám</p>
   <h1 class="article-title">${esc(guide.title)}</h1>
   <p class="article-perex">${esc(guide.intro)}</p>
@@ -84,7 +84,7 @@ ${total == null ? '' : `<tfoot><tr><th scope="row" colspan="2">Spolu</th><td>${e
   ${article ? `<p class="diy-note">${esc(formatArticleDate(article.date))} · tím Novinko</p>
   <p class="article-editorial"><a href="/impressum.html">O redakcii a používaní AI</a><a href="/pravo-na-opravu.html">Upozorniť na chybu</a></p>` : ''}
   ${share}
-  ${dalsie.length ? block('Ďalšie zo Záhrady', `<ul>${dalsie.map(d => `<li><a href="${esc(d.url)}">${esc(d.title)}</a></li>`).join('')}</ul>`) : ''}
+  ${dalsie.length ? block('Ďalšie z rubriky Dom a záhrada', `<ul>${dalsie.map(d => `<li><a href="${esc(d.url)}">${esc(d.title)}</a></li>`).join('')}</ul>`) : ''}
 </div>`;
 
   const title = `${guide.seoTitle || guide.title} — Novinko`;

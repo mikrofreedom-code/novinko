@@ -3,7 +3,7 @@ const { formatArticleDate } = require('../../assets/article-date');
 const { describeImage } = require('../../assets/image-credit');
 const LABELS = { slovensko: 'Slovensko', svet: 'Svet', ekonomika: 'Ekonomika',
   sport: 'Šport', krypto: 'Krypto', ai: 'AI a technológie', 'krypto-skola': 'Krypto škola',
-  zahrada: 'Záhrada', recepty: 'Recepty', horoskop: 'Horoskopy', zahady: 'Záhady a fenomény' };
+  zahrada: 'Dom a záhrada', recepty: 'Recepty', horoskop: 'Horoskopy', zahady: 'Záhady a fenomény' };
 
 function image(article, className) {
   if (!/^https:\/\//i.test(article.imageUrl || '')) return '';

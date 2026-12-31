@@ -77,7 +77,7 @@
     <a href="/?rubrika=ai" class="filter-btn" data-cat="ai">AI a technológie</a>
     <a href="/?rubrika=sport" class="filter-btn" data-cat="sport">Šport</a>
     <a href="/zahady.html" class="filter-btn nav-magazine">Záhady a fenomény</a>
-    <a href="/zahrada.html" class="filter-btn">Záhrada</a>
+    <a href="/zahrada.html" class="filter-btn">Dom a záhrada</a>
     <a href="/horoskop.html" class="filter-btn">Horoskopy</a>
   </nav>
 </div>
@@ -322,7 +322,7 @@
   // kapitola 9: evergreen zamiešaný medzi novinky prehráva dvakrát, navyše
   // hlavná radí podľa MAX_AGE_HOURS a záhradný článok by po 48 h spadol dole).
   // Vlastná stránka je zahrada.html, tento blok je len ochutnávka na hlavnej.
-  const ZAHRADA = { id: 'zahrada', label: 'Záhrada' };
+  const ZAHRADA = { id: 'zahrada', label: 'Dom a záhrada' };
   // Rovnaký "ochutnávka na hlavnej, vlastná stránka inde" vzor ako ZAHRADA —
   // rozdiel: horoskop je 1 položka/deň, teaser preto nie je mriežka kariet.
   const HOROSKOP = { id: 'horoskop', label: 'Horoskopy' };
@@ -332,7 +332,7 @@
   const ZAHADY = { id: 'zahady', label: 'Záhady a fenomény' };
   const RECEPTY = { id: 'recepty', label: 'Recepty' };
   const LEAD_SECTIONS = ['krypto', 'ai', 'slovensko'];  // z čoho sa vyberá hlavná správa (majú/budú mať obrázky)
-  const CAT_LABELS = { slovensko: 'Slovensko', svet: 'Svet', ekonomika: 'Ekonomika', sport: 'Šport', krypto: 'Krypto', ai: 'AI a technológie', 'krypto-skola': 'Krypto škola', zahrada: 'Záhrada', horoskop: 'Horoskopy', recepty: 'Recepty', zahady: 'Záhady a fenomény' };
+  const CAT_LABELS = { slovensko: 'Slovensko', svet: 'Svet', ekonomika: 'Ekonomika', sport: 'Šport', krypto: 'Krypto', ai: 'AI a technológie', 'krypto-skola': 'Krypto škola', zahrada: 'Dom a záhrada', horoskop: 'Horoskopy', recepty: 'Recepty', zahady: 'Záhady a fenomény' };
 
   let DATA = {};          // { cat: items[] }
   let currentView = 'all';
@@ -566,12 +566,12 @@
     const [f, ...rest] = items;
     const card = (i, cls) => `<a href="${safeLink(i.link)}" ${targetAttr(i.link)} class="zahrada-card${cls}">
         ${ownImg(i, 'zahrada-card-img')}
-        <div class="zahrada-card-body"><span class="story-label label-zahrada">Záhrada</span>
+        <div class="zahrada-card-body"><span class="story-label label-zahrada">Dom a záhrada</span>
         <div class="zahrada-card-title">${esc(i.title)}</div>${i.description ? `<div class="zahrada-card-perex">${esc(i.description)}</div>` : ''}</div>
       </a>`;
     el.innerHTML = `<div class="section-head"><span class="section-head-title">Sezóna v záhrade</span><span class="section-head-count">rady podľa ročného obdobia</span></div>
       <div class="zahrada-grid">${card(f, ' lead')}${rest.map(i => card(i, '')).join('')}</div>
-      <a href="/zahrada.html" class="mag-more" style="display:inline-block;margin-top:10px;">Celá rubrika Záhrada →</a>`;
+      <a href="/zahrada.html" class="mag-more" style="display:inline-block;margin-top:10px;">Celá rubrika Dom a záhrada →</a>`;
   }
 
   // Rovnaký vzor ako renderZahrada() vyššie — mriežka kariet, najnovší
